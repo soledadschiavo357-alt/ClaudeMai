@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html class="scroll-smooth" lang="zh-CN">
+ <head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <title>
+   Claude Prompt 终极指南：如何写出高质量提示词 - ClaudeMai
+  </title>
+  <meta content="深入解析Claude Prompt编写技巧，从基础概念到进阶Skills与MCP应用。掌握Prompt Engineering核心法则，让Claude 3.5 Sonnet成为你的最强AI助手。" name="description"/>
+  <meta content="claude prompt, claude prompt engineering, claude ai prompt, claude 3.5 sonnet prompt, claude 3.5 sonnet system prompt, claude api system prompt" name="keywords"/>
+  <link href="https://claudemai.top/blog/claude-prompt-guide" rel="canonical"/>
+  <meta content="index, follow" name="robots"/>
+  <link href="https://claudemai.top/logo.svg" rel="icon"/>
+  <script src="https://cdn.tailwindcss.com">
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+SC:wght@400;500;700;800&amp;family=JetBrains+Mono:wght@400&amp;display=swap" rel="stylesheet"/>
+  <script>
+   tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans SC', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                        serif: ['Georgia', 'serif'],
+                    },
+                    colors: {
+                        claude: { 50: '#fdf8f6', 100: '#f2e8e5', 500: '#e56f48', 600: '#da7756', 700: '#c55f3e', 900: '#4a2b20' }
+                    }
+                }
+            }
+        }
+  </script>
+  <style>
+   /* Shared blog styles */
+        .prose h2 {
+            font-family: 'Georgia', 'serif';
+            font-weight: 700;
+            color: #1e293b;
+            margin-top: 2.5rem;
+            margin-bottom: 1.25rem;
+            font-size: 1.5rem;
+            border-left: 4px solid #da7756;
+            padding-left: 1rem;
+        }
+        .prose h3 {
+            font-weight: 700;
+            color: #334155;
+            margin-top: 1.5rem;
+            margin-bottom: 0.75rem;
+            font-size: 1.25rem;
+        }
+        .prose p {
+            margin-bottom: 1.25rem;
+            line-height: 1.8;
+            color: #475569;
+        }
+        .prose ul {
+            list-style-type: none;
+            padding-left: 0;
+            margin-bottom: 1.5rem;
+        }
+        .prose li {
+            margin-bottom: 0.75rem;
+            position: relative;
+            padding-left: 1.5rem;
+            color: #475569;
+        }
+        .prose li::before {
+            content: "•";
+            color: #da7756;
+            font-weight: bold;
+            position: absolute;
+            left: 0;
+            top: 0;
+        }
+        .prose strong {
+            color: #1e293b;
+            font-weight: 600;
+        }
+        .highlight-box {
+            background-color: #fff7ed;
+            border: 1px solid #ffedd5;
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        .code-block {
+            background-color: #0f172a;
+            border-radius: 0.5rem;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+            overflow-x: auto;
+            color: #f8fafc;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.875rem;
+        }
+  </style>
+  <script type="application/ld+json">
+   {"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Claude Prompt 终极指南：如何写出高质量提示词", "description": "深入解析Claude Prompt编写技巧，从基础概念到进阶Skills与MCP应用。掌握Prompt Engineering核心法则，让Claude 3.5 Sonnet成为你的最强AI助手。", "datePublished": "2026-02-13", "author": {"@type": "Organization", "name": "ClaudeMai"}}
+  </script>
+ </head>
+ <body class="bg-slate-50 text-slate-900 font-sans antialiased selection:bg-claude-600 selection:text-white">
+  <nav class="fixed w-full z-50 bg-white/80 backdrop-blur-md border-b border-slate-200">
+   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex justify-between h-16 items-center">
+     <div class="flex-shrink-0 flex items-center gap-2">
+      <a class="text-2xl font-serif font-bold text-slate-800 tracking-tight" href="/">
+       Claude
+       <span class="text-claude-600">
+        Mai
+       </span>
+      </a>
+      <span class="hidden sm:inline-block px-2 py-0.5 rounded text-xs font-medium bg-slate-100 text-slate-600 border border-slate-200">
+       中文服务联盟
+      </span>
+     </div>
+     <div class="hidden md:flex space-x-8">
+      <a class="text-slate-600 hover:text-claude-600 transition-colors text-sm font-medium" href="/#features">
+       为什么选择我们
+      </a>
+      <a class="text-slate-600 hover:text-claude-600 transition-colors text-sm font-medium" href="/#comparison">
+       购买 vs 自注册
+      </a>
+      <a class="text-slate-600 hover:text-claude-600 transition-colors text-sm font-medium" href="/#security">
+       安全保障
+      </a>
+      <a class="text-slate-600 hover:text-claude-600 transition-colors text-sm font-medium" href="/#pricing">
+       价格方案
+      </a>
+      <a class="text-slate-600 hover:text-claude-600 transition-colors text-sm font-medium" href="/blog/">
+       博客
+      </a>
+      <a class="text-slate-600 hover:text-claude-600 transition-colors text-sm font-medium" href="/#faq">
+       常见问题
+      </a>
+     </div>
+     <div>
+      <a class="inline-flex items-center justify-center px-4 py-2 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-slate-900 hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-slate-900 transition-all" href="/#pricing">
+       立即购买
+      </a>
+     </div>
+    </div>
+   </div>
+  </nav>
+  <main class="pt-32 pb-20 sm:pt-40 sm:pb-24">
+   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <!-- Breadcrumb Navigation -->
+    <nav aria-label="Breadcrumb" class="flex mb-8 text-sm text-slate-500">
+     <ol class="flex items-center flex-wrap" itemscope="" itemtype="http://schema.org/BreadcrumbList">
+      <li itemprop="itemListElement" itemscope="" itemtype="http://schema.org/ListItem">
+       <a class="hover:text-claude-600 transition-colors" href="/" itemprop="item">
+        <span itemprop="name">
+         首页
+        </span>
+       </a>
+       <meta content="1" itemprop="position"/>
+      </li>
+      <li aria-hidden="true" class="mx-2 text-slate-400">
+       /
+      </li>
+      <li itemprop="itemListElement" itemscope="" itemtype="http://schema.org/ListItem">
+       <a class="hover:text-claude-600 transition-colors" href="/blog/" itemprop="item">
+        <span itemprop="name">
+         博客
+        </span>
+       </a>
+       <meta content="2" itemprop="position"/>
+      </li>
+      <li aria-hidden="true" class="mx-2 text-slate-400">
+       /
+      </li>
+      <li itemprop="itemListElement" itemscope="" itemtype="http://schema.org/ListItem">
+       <span aria-current="page" class="text-slate-800 font-medium" itemprop="name">
+        Claude Prompt 终极指南
+       </span>
+       <meta content="3" itemprop="position"/>
+      </li>
+     </ol>
+    </nav>
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-12">
+     <!-- Main Article Content -->
+     <div class="lg:col-span-8">
+      <article class="prose prose-slate lg:prose-lg mx-auto bg-white p-8 md:p-12 rounded-3xl shadow-sm border border-slate-200" itemscope="" itemtype="http://schema.org/TechArticle">
+       <!-- Article Header -->
+       <header class="mb-8 border-b border-slate-100 pb-8">
+        <h1 class="text-3xl md:text-4xl font-serif font-bold text-slate-900 mb-6" itemprop="headline">
+         Claude Prompt 终极指南：如何写出高质量提示词
+        </h1>
+        <div class="flex items-center gap-4 text-sm text-slate-500">
+         <span class="flex items-center gap-1">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+           <path d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">
+           </path>
+          </svg>
+          <time datetime="2026-02-13" itemprop="datePublished">
+           2026-02-13
+          </time>
+         </span>
+         <span class="flex items-center gap-1">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+           <path d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">
+           </path>
+          </svg>
+          <span itemprop="articleSection">
+           使用教程
+          </span>
+         </span>
+        </div>
+       </header>
+       <!-- Introduction -->
+       <section class="mb-8">
+        <p class="text-lg leading-relaxed">
+         简单来说，
+         <strong>
+          Claude Prompt
+         </strong>
+         就是你和 Claude 这位“AI同事”沟通时的“任务说明书”。你输入的每一句话都是 Prompt，它决定了 Claude 会输出什么样的内容。本文将带你深入了解 Prompt 的本质，掌握编写高效 Prompt 的核心技巧，并探索
+         <a class="text-claude-600 hover:underline" href="/blog/what-is-claude-skills">
+          Claude Skills
+         </a>
+         和
+         <a class="text-claude-600 hover:underline" href="/blog/what-is-claude-mcp">
+          MCP
+         </a>
+         等进阶玩法。
+        </p>
+       </section>
+       <section>
+        <h2>
+         Prompt 的本质：一次“维度坍缩”
+        </h2>
+        <p>
+         你可以把 Claude 想象成一个包含了所有人类知识的漆黑空间。你的每一次输入（Prompt），就像打开一束探照灯，照亮了这个空间里的特定区域。这束光的位置、角度和范围，就决定了 Claude 能看到并告诉你什么。这个过程，被形象地称为“维度坍缩”。
+        </p>
+        <ul>
+         <li>
+          <strong>
+           坍缩不是降智：
+          </strong>
+          而是为了从广袤的知识中，聚焦到最有价值的方向。
+         </li>
+         <li>
+          <strong>
+           对话即探索：
+          </strong>
+          你输入的不只是一个指令，而是和 Claude 一起探索的开始。好的 Prompt 只是获得了好的开局，后续的追问和互动同样重要。
+         </li>
+        </ul>
+        <h2>
+         如何写出一个高效的 Prompt？
+        </h2>
+        <p>
+         Claude Prompt 的使用方法可以根据不同场景和需求进行调整，以下是 Anthropic 官方推荐的一些通用技巧和方法，能够显著提升
+         <a class="text-claude-600 hover:underline" href="/blog/claude-3-5-sonnet-review">
+          Claude 3.5 Sonnet
+         </a>
+         的输出质量：
+        </p>
+        <h3>
+         1. 明确任务目标 (极度具体)
+        </h3>
+        <p>
+         在使用 Claude 前，清晰定义你希望它完成的任务。不要让 Claude 猜，明确告诉它你想要的格式、语气、长度和受众。
+        </p>
+        <div class="highlight-box">
+         <p class="font-mono text-sm text-slate-600 mb-2">
+          ❌ 差的 Prompt：“写一篇关于 AI 的文章”
+         </p>
+         <p class="font-mono text-sm text-claude-600">
+          ✅ 好的 Prompt：“请用通俗易懂的语言，写一篇300字左右、适合高中生阅读的 AI 发展趋势分析报告。”
+         </p>
+        </div>
+        <h3>
+         2. 提供背景信息
+        </h3>
+        <p>
+         给 Claude 提供足够的上下文信息，帮助它更好地理解任务。例如，如果是撰写营销文案，可以提供产品特点、目标受众、品牌风格等信息。
+        </p>
+        <p class="italic text-slate-500 border-l-4 border-slate-200 pl-4 py-2">
+         “这是要发给公司高管的汇报邮件，需要言简意赅。”
+        </p>
+        <h3>
+         3. 指定输出格式
+        </h3>
+        <p>
+         明确要求输出的格式，如段落、列表、表格、代码等。例如：“请以Markdown格式生成一份产品说明书”或“请用Python代码实现一个排序算法”。
+        </p>
+        <h3>
+         4. 使用示例引导 (Few-Shot Prompting)
+        </h3>
+        <p>
+         示例是最好的老师。提供具体的示例或参考内容，帮助 Claude 理解你期望的风格或结构。如果你想要特定的格式或风格，直接给一个例子，Claude 会学得很快。
+        </p>
+        <h3>
+         5. 分步引导复杂任务 (Chain of Thought)
+        </h3>
+        <p>
+         对于复杂任务，不要希望 Claude 一步到位。将其分解为多个步骤，让它逐步推进。例如：“首先，分析用户需求；然后，提出解决方案；最后，制定实施计划”。
+        </p>
+        <h3>
+         6. 调整语气和风格
+        </h3>
+        <p>
+         根据需求调整 Claude 的输出语气和风格，如正式、幽默、简洁等。
+        </p>
+        <h3>
+         7. 检查和优化
+        </h3>
+        <p>
+         Claude 生成的内容可能需要进一步检查和优化。你可以根据实际情况提出修改建议，例如：“请检查这段代码是否存在逻辑错误”或“请优化这段文案的表达”。
+        </p>
+        <h2>
+         进阶玩法：Skills 与 MCP
+        </h2>
+        <p>
+         当你对 Prompt 上手之后，可以了解一下 Claude 的两个强大功能，它们能让你的工作流更高效。
+        </p>
+        <div class="grid md:grid-cols-2 gap-6 my-8 not-prose">
+         <div class="bg-slate-50 p-6 rounded-xl border border-slate-200 shadow-sm">
+          <h4 class="text-lg font-bold text-indigo-600 mb-2">
+           Claude Skills (技能)
+          </h4>
+          <p class="text-slate-600 text-sm mb-4">
+           这可以理解为 Claude 的“预制说明书”或“快捷命令”。它是一个可复用、可长期保存的 Prompt 升级版。
+          </p>
+          <a class="text-indigo-600 hover:text-indigo-700 text-sm font-medium inline-flex items-center" href="/blog/what-is-claude-skills">
+           了解更多关于 Skills
+           <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+            <path d="M17 8l4 4m0 0l-4 4m4-4H3" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">
+            </path>
+           </svg>
+          </a>
+         </div>
+         <div class="bg-slate-50 p-6 rounded-xl border border-slate-200 shadow-sm">
+          <h4 class="text-lg font-bold text-green-600 mb-2">
+           MCP (Model Context Protocol)
+          </h4>
+          <p class="text-slate-600 text-sm mb-4">
+           这是 Claude 连接“外部世界”的接口，让它能调用外部工具和数据源，比如操作数据库、调用 API 等。
+          </p>
+          <a class="text-green-600 hover:text-green-700 text-sm font-medium inline-flex items-center" href="/blog/what-is-claude-mcp">
+           了解更多关于 MCP
+           <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+            <path d="M17 8l4 4m0 0l-4 4m4-4H3" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">
+            </path>
+           </svg>
+          </a>
+         </div>
+        </div>
+        <p>
+         两者不是竞争关系，而是互补。Skills 让 Claude 的工作流更标准，MCP 让 Claude 的能力更强大。如果你对
+         <a class="text-claude-600 hover:underline" href="/blog/what-is-claude-agent">
+          Claude Agent
+         </a>
+         感兴趣，MCP 是必不可少的一环。
+        </p>
+        <h2>
+         神级 Prompt 模板
+        </h2>
+        <p>
+         如果你觉得写 Prompt 很麻烦，可以直接参考一些已经做好的“神级”Prompt 模板（例如李继刚老师分享的系列）：
+        </p>
+        <ul>
+         <li>
+          <strong>
+           单词卡片：
+          </strong>
+          用生动的故事和视觉卡片帮你记忆单词。
+         </li>
+         <li>
+          <strong>
+           知识卡片：
+          </strong>
+          用“费曼技巧”把复杂概念讲得通俗易懂。
+         </li>
+         <li>
+          <strong>
+           互联网黑话专家：
+          </strong>
+          把大白话瞬间包装成高大上的行业术语。
+         </li>
+         <li>
+          <strong>
+           沉思者：
+          </strong>
+          从多个角度进行深度思考和批判性分析。
+         </li>
+         <li>
+          <strong>
+           答案之书：
+          </strong>
+          用《易经》爻辞给你随机答案，充满趣味性。
+         </li>
+        </ul>
+        <h2>
+         Prompt 黄金法则
+        </h2>
+        <div class="highlight-box">
+         <ul>
+          <li>
+           <strong>
+            明确具体：
+           </strong>
+           告诉 Claude “做什么”、“怎么做”、“做到什么程度”。
+          </li>
+          <li>
+           <strong>
+            善用示例：
+           </strong>
+           想要什么格式和风格，就给它一个“范本”。
+          </li>
+          <li>
+           <strong>
+            拆解任务：
+           </strong>
+           复杂问题分步走，引导 Claude 一步步思考。
+          </li>
+         </ul>
+        </div>
+        <p>
+         掌握了这些技巧，你就能够更好地驾驭
+         <a class="text-claude-600 hover:underline" href="/blog/how-to-use-claude">
+          Claude
+         </a>
+         ，让它成为你工作和学习中的得力助手。无论是编写代码、撰写文章还是分析数据，一个好的 Prompt 都是成功的开始。
+        </p>
+       </section>
+       <footer class="mt-12 pt-8 border-t border-slate-200">
+        <p class="text-slate-600 italic">
+         <strong>
+          总结：
+         </strong>
+         Prompt Engineering 是一门艺术，也是一门科学。通过不断的练习和优化，你将发现 Claude 的潜力远超你的想象。
+        </p>
+       </footer>
+       <div class="mt-12 pt-8 border-t border-slate-200">
+        <h3 class="text-xl font-bold text-slate-900 mb-6">
+         推荐阅读
+        </h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+         <a class="group bg-white rounded-xl border border-slate-200 overflow-hidden hover:shadow-lg hover:-translate-y-1 transition-all duration-300" href="/blog/claude-vs-cursor">
+          <div class="h-32 bg-gradient-to-br from-teal-100 to-teal-50 flex items-center justify-center relative overflow-hidden">
+           <div class="absolute inset-0 opacity-10 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')]">
+           </div>
+           <div class="text-4xl transform group-hover:scale-110 transition-transform duration-300 drop-shadow-sm">
+            ⚖️
+           </div>
+          </div>
+          <div class="p-4">
+           <div class="flex items-center gap-2 mb-2">
+            <span class="px-2 py-0.5 rounded-full bg-teal-50 text-teal-600 border-teal-100 text-[10px] font-bold border">
+             深度评测
+            </span>
+            <span class="text-slate-400 text-xs">
+             2026-02-11
+            </span>
+           </div>
+           <h4 class="font-bold text-slate-900 group-hover:text-claude-600 transition-colors mb-2 line-clamp-2 text-sm md:text-base">
+            Claude和Cursor怎么选？深度解析AI编程工具的核心区别
+           </h4>
+          </div>
+         </a>
+         <a class="group bg-white rounded-xl border border-slate-200 overflow-hidden hover:shadow-lg hover:-translate-y-1 transition-all duration-300" href="/blog/why-claude-not-available-in-china">
+          <div class="h-32 bg-gradient-to-br from-gray-100 to-gray-50 flex items-center justify-center relative overflow-hidden">
+           <div class="absolute inset-0 opacity-10 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')]">
+           </div>
+           <div class="text-4xl transform group-hover:scale-110 transition-transform duration-300 drop-shadow-sm">
+            📄
+           </div>
+          </div>
+          <div class="p-4">
+           <div class="flex items-center gap-2 mb-2">
+            <span class="px-2 py-0.5 rounded-full bg-gray-100 text-gray-600 border-gray-100 text-[10px] font-bold border">
+             资讯
+            </span>
+            <span class="text-slate-400 text-xs">
+             2026-02-11
+            </span>
+           </div>
+           <h4 class="font-bold text-slate-900 group-hover:text-claude-600 transition-colors mb-2 line-clamp-2 text-sm md:text-base">
+            Claude为什么不支持中国？深度解析背后的商业与技术博弈
+           </h4>
+          </div>
+         </a>
+         <a class="group bg-white rounded-xl border border-slate-200 overflow-hidden hover:shadow-lg hover:-translate-y-1 transition-all duration-300" href="/blog/is-claude-open-source">
+          <div class="h-32 bg-gradient-to-br from-gray-100 to-gray-50 flex items-center justify-center relative overflow-hidden">
+           <div class="absolute inset-0 opacity-10 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')]">
+           </div>
+           <div class="text-4xl transform group-hover:scale-110 transition-transform duration-300 drop-shadow-sm">
+            📄
+           </div>
+          </div>
+          <div class="p-4">
+           <div class="flex items-center gap-2 mb-2">
+            <span class="px-2 py-0.5 rounded-full bg-gray-100 text-gray-600 border-gray-100 text-[10px] font-bold border">
+             资讯
+            </span>
+            <span class="text-slate-400 text-xs">
+             2026-02-11
+            </span>
+           </div>
+           <h4 class="font-bold text-slate-900 group-hover:text-claude-600 transition-colors mb-2 line-clamp-2 text-sm md:text-base">
+            Claude开源了吗？深度盘点Claude 3.5 Sonnet相关的开源生态
+           </h4>
+          </div>
+         </a>
+        </div>
+       </div>
+      </article>
+     </div>
+     <!-- Sidebar -->
+     <aside class="hidden lg:block lg:col-span-4">
+      <div class="sticky top-32 space-y-8">
+       <!-- Sales Card -->
+       <div class="bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden hover:shadow-2xl transition-all duration-300">
+        <div class="bg-slate-900 text-white p-4 text-center">
+         <h3 class="font-bold text-lg">
+          Claude Pro 独享账号
+         </h3>
+         <p class="text-xs text-slate-400 mt-1">
+          正规支付 · 稳定防封 · 独享车位
+         </p>
+        </div>
+        <div class="p-6">
+         <div class="flex items-baseline justify-center mb-6">
+          <span class="text-3xl font-extrabold text-slate-900">
+           ¥240
+          </span>
+          <span class="text-sm font-medium text-slate-500 ml-1">
+           /月
+          </span>
+         </div>
+         <ul class="space-y-3 mb-6">
+          <li class="flex items-center text-sm text-slate-600">
+           <svg class="h-4 w-4 text-green-500 mr-2 shrink-0" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+            <path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">
+            </path>
+           </svg>
+           支持 Claude 3.5 Sonnet &amp; Opus
+          </li>
+          <li class="flex items-center text-sm text-slate-600">
+           <svg class="h-4 w-4 text-green-500 mr-2 shrink-0" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+            <path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">
+            </path>
+           </svg>
+           200K 长文本 &amp; Artifacts 预览
+          </li>
+          <li class="flex items-center text-sm text-slate-600">
+           <svg class="h-4 w-4 text-green-500 mr-2 shrink-0" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+            <path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">
+            </path>
+           </svg>
+           7天无理由质保，掉单包赔
+          </li>
+         </ul>
+         <a class="block w-full bg-claude-600 text-white text-center py-3 rounded-lg font-semibold hover:bg-claude-700 transition-colors shadow-lg shadow-claude-600/30" href="/#pricing">
+          立即购买
+         </a>
+         <p class="text-xs text-center text-slate-400 mt-3">
+          支持支付宝 / 微信支付
+         </p>
+        </div>
+       </div>
+       <!-- Mini Help Card -->
+       <div class="bg-slate-50 rounded-2xl p-6 border border-slate-200">
+        <h4 class="font-bold text-slate-900 mb-2 flex items-center gap-2">
+         <span class="text-xl">
+          🤔
+         </span>
+         遇到问题？
+        </h4>
+        <p class="text-sm text-slate-600 mb-4">
+         不确定自己适合哪个套餐？或者遇到了支付问题？
+        </p>
+        <a class="text-sm font-semibold text-claude-600 hover:text-claude-700 flex items-center gap-1" href="/#faq">
+         查看常见问题解答
+         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+          <path d="M9 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">
+          </path>
+         </svg>
+        </a>
+       </div>
+      </div>
+     </aside>
+    </div>
+   </div>
+  </main>
+  <footer class="bg-slate-950 text-slate-400 py-16 border-t border-slate-900 font-sans">
+   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-16">
+     <div class="space-y-4">
+      <a class="flex items-center gap-2 group" href="/">
+       <div class="w-8 h-8 bg-gradient-to-br from-orange-500 to-orange-600 rounded-lg flex items-center justify-center text-white font-serif font-bold text-lg">
+        C
+       </div>
+       <span class="text-xl font-bold text-slate-100 tracking-tight">
+        Claude
+        <span class="text-orange-500">
+         Mai
+        </span>
+       </span>
+      </a>
+      <p class="text-sm leading-relaxed text-slate-500">
+       专注于为科研人员与开发者提供稳定、合规的 AI 生产力工具。让全球顶尖的 Claude 模型触手可及。
+      </p>
+      <div class="flex gap-4 pt-2">
+       <a class="w-8 h-8 rounded-full bg-slate-900 flex items-center justify-center hover:bg-orange-600 hover:text-white transition-all" href="/#">
+        <svg class="w-4 h-4" fill="currentColor" viewbox="0 0 24 24">
+         <path d="M24 4.557c-.883.392-1.832.656-2.828.775 1.017-.609 1.798-1.574 2.165-2.724-.951.564-2.005.974-3.127 1.195-.897-.957-2.178-1.555-3.594-1.555-3.179 0-5.515 2.966-4.797 6.045-4.091-.205-7.719-2.165-10.148-5.144-1.29 2.213-.669 5.108 1.523 6.574-.806-.026-1.566-.247-2.229-.616-.054 2.281 1.581 4.415 3.949 4.89-.693.188-1.452.232-2.224.084.626 1.956 2.444 3.379 4.6 3.419-2.07 1.623-4.678 2.348-7.29 2.04 2.179 1.397 4.768 2.212 7.548 2.212 9.142 0 14.307-7.721 13.995-14.646.962-.695 1.797-1.562 2.457-2.549z">
+         </path>
+        </svg>
+       </a>
+       <a class="w-8 h-8 rounded-full bg-slate-900 flex items-center justify-center hover:bg-orange-600 hover:text-white transition-all" href="/#">
+        <svg class="w-4 h-4" fill="currentColor" viewbox="0 0 24 24">
+         <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z">
+         </path>
+        </svg>
+       </a>
+      </div>
+     </div>
+     <div>
+      <h4 class="text-slate-100 font-bold mb-6">
+       产品与服务
+      </h4>
+      <ul class="space-y-4 text-sm">
+       <li>
+        <a class="hover:text-orange-500 transition-colors" href="/#pricing">
+         Claude Pro 成品号
+        </a>
+       </li>
+       <li>
+        <a class="hover:text-orange-500 transition-colors" href="/#pricing">
+         Claude 账号代充
+        </a>
+       </li>
+       <li>
+        <a class="hover:text-orange-500 transition-colors" href="/#features">
+         API 转发 (企业版)
+        </a>
+       </li>
+       <li>
+        <a class="hover:text-orange-500 transition-colors" href="/#academic">
+         学术润色指南
+        </a>
+       </li>
+      </ul>
+     </div>
+     <div>
+      <h4 class="text-slate-100 font-bold mb-6">
+       帮助与支持
+      </h4>
+      <ul class="space-y-4 text-sm">
+       <li>
+        <a class="hover:text-orange-500 transition-colors" href="/#faq">
+         常见问题 (FAQ)
+        </a>
+       </li>
+       <li>
+        <a class="hover:text-orange-500 transition-colors" href="/#faq">
+         封号申诉指南
+        </a>
+       </li>
+       <li>
+        <a class="hover:text-orange-500 transition-colors" href="/#faq">
+         防风控最佳实践
+        </a>
+       </li>
+       <li>
+        <a class="hover:text-orange-500 transition-colors" href="/#security">
+         账号安全中心
+        </a>
+       </li>
+      </ul>
+     </div>
+     <div>
+      <h4 class="text-slate-100 font-bold mb-6">
+       法律合规
+      </h4>
+      <ul class="space-y-4 text-sm">
+       <li>
+        <a class="hover:text-orange-500 transition-colors" href="/legal#terms">
+         服务条款 (Terms)
+        </a>
+       </li>
+       <li>
+        <a class="hover:text-orange-500 transition-colors" href="/legal#privacy">
+         隐私政策 (Privacy)
+        </a>
+       </li>
+       <li>
+        <a class="hover:text-orange-500 transition-colors" href="/legal#refund">
+         退款与售后政策
+        </a>
+       </li>
+      </ul>
+     </div>
+    </div>
+    <div class="pt-8 border-t border-slate-900 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+     <div class="text-xs text-slate-600">
+      <p>
+       © 2026 ClaudeMai.top. All rights reserved.
+      </p>
+     </div>
+     <div class="text-xs text-slate-600 max-w-lg text-right">
+      <p>
+       Disclaimer: ClaudeMai is a third-party service provider and is NOT affiliated with, endorsed by, or connected to Anthropic PBC. "Claude" and "Anthropic" are trademarks of their respective owners.
+      </p>
+      <p class="mt-1">
+       免责声明：本站为第三方代付与咨询服务商，非 Anthropic 官方网站。
+      </p>
+     </div>
+    </div>
+   </div>
+  </footer>
+ </body>
+</html>
